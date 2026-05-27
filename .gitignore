@@ -1,0 +1,24 @@
+# IDE
+.idea/
+*.iml
+
+# Dependencies
+node_modules/
+
+# Hardhat
+cache/
+artifacts/
+typechain/
+typechain-types/
+coverage/
+coverage.json
+
+# Local blockchain
+ganache_data/
+
+# Env
+.env
+
+# OS
+.DS_Store
+Thumbs.db

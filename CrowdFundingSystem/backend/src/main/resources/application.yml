@@ -1,0 +1,42 @@
+# ==============================
+# 1. 服务器基础配置
+# ==============================
+server:
+  port: 9090
+  servlet:
+    context-path: /api
+  tomcat:
+    uri-encoding: UTF-8
+
+# ==============================
+# 2. 数据库与 Spring 配置
+# ==============================
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/crowdfunding?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456  # 【!!!请确认你的密码!!!】
+
+  # 文件上传大小限制 (防止上传身份证报错)
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+# ==============================
+# 3. MyBatis Plus 配置
+# ==============================
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/*.xml
+
+# ==============================
+# 4. 自定义配置 (解决 D:\files 报错)
+# ==============================
+file:
+  upload:
+    # 必须以 / 结尾，且文件夹必须真实存在！
+    path: C:/Users/29321/Desktop/crowd_upload/

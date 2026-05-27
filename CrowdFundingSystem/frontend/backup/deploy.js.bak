@@ -1,0 +1,72 @@
+const hre = require("hardhat");
+const fs = require("fs");
+const path = require("path");
+
+async function main() {
+  // 1. 获取合约工厂
+  const Crowdfunding = await hre.ethers.getContractFactory("CrowdfundingPlatform");
+
+  console.log("正在部署合约...");
+
+  // 2. 发起部署交易
+  const crowdfunding = await Crowdfunding.deploy();
+
+  // 【关键修改点 1】 v6 版本使用 waitForDeployment() 等待部署完成
+  await crowdfunding.waitForDeployment();
+
+  // 【关键修改点 2】 v6 版本通过 .target 获取合约地址
+  const contractAddress = crowdfunding.target;
+
+  console.log("----------------------------------------------------");
+  console.log("CrowdfundingPlatform 部署成功");
+  console.log("合约地址:", contractAddress);
+  console.log("----------------------------------------------------");
+
+  // 4. 导出地址和 ABI 供前端使用
+  saveFrontendFiles(crowdfunding, contractAddress);
+}
+
+function saveFrontendFiles(contract, address) {
+  // 【路径整合关键点】
+  // __dirname 是 scripts 目录
+  // .. 回到 smart-contracts 目录
+  // ../.. 回到项目总根目录
+  // 然后进入 CrowdFundingSystem -> frontend -> src -> contracts
+  const contractsDir = path.join(
+      __dirname,
+      "../..",
+      "CrowdFundingSystem",
+      "frontend",
+      "src",
+      "contracts"
+  );
+
+  // 检查并创建目录 (recursive: true 允许创建多级目录，防止报错)
+  if (!fs.existsSync(contractsDir)) {
+    fs.mkdirSync(contractsDir, { recursive: true });
+  }
+
+  // 1. 保存合约地址 (contract-address.json)
+  fs.writeFileSync(
+      path.join(contractsDir, "contract-address.json"),
+      JSON.stringify({ CrowdfundingPlatform: address }, undefined, 2)
+  );
+
+  // 2. 保存 ABI (CrowdfundingPlatform.json)
+  // artifacts 是 Hardhat 注入的全局变量，可以直接用
+  const Artifact = artifacts.readArtifactSync("CrowdfundingPlatform");
+
+  fs.writeFileSync(
+      path.join(contractsDir, "CrowdfundingPlatform.json"),
+      JSON.stringify(Artifact, undefined, 2)
+  );
+
+  console.log("✅ 前端配置文件已自动注入到:", contractsDir);
+}
+
+main()
+    .then(() => process.exit(0))
+    .catch((error) => {
+      console.error(error);
+      process.exit(1);
+    });
